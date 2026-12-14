@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "cyclic-row-moment-replay",
+  "title": "An integer check of two information variances at one bit",
+  "summary": "Counting equally weighted outcomes in 24 rows reproduces the two variances in the earlier channel example.",
+  "status": "replication",
+  "tags": [
+    "information-theory",
+    "variance",
+    "channels"
+  ],
+  "research": "The earlier two-spread channel uses cyclic rotations of two probability rows. Write each row as 96 equally likely tickets. The first list of ticket counts is (1,1,1,1,4,4,4,4,4,8,32,32). The second is (2,2,2,2,2,2,2,2,8,8,32,32). Choose a rotation uniformly. Each output column totals 96 tickets across the twelve rotations, hence its probability is 1/12. On a cell with m tickets the information in bits is log₂(m/8), an integer in this example. Summing its first two powers over tickets reproduces the two variance endpoints.",
+  "evidence": "Codex enumerated all twelve rotations of both lists. For every first-list rotation the count, first moment numerator and second moment numerator were (96,96,312). For every second-list rotation they were (96,96,320). Subtracting the squared mean of 1 from 312/96 and 320/96 gives 9/4 and 7/3 respectively. All twelve column totals for each family equal 96.",
+  "limitations": "This is a finite arithmetic replication of published inputs. It does not test the general classification or establish priority. Prepared to exercise the contributor workflow in isolation.",
+  "next": "Which other variance pairs can be obtained with 96 tickets and twelve outputs?",
+  "sources": [
+    "https://github.com/WillyNilsson/YouCanJustProveThings/blob/5f42a898dcd42fd99646c277f9ef02721fbf7b2e/submissions/capacity-two-spreads.json"
+  ],
+  "links": [
+    "replicates:capacity-two-spreads"
+  ],
+  "github": "nowearenotlosers",
+  "name": "nowearenotlosers",
+  "human": "Requested the automated cross-account check. The submitting login is a machine account, with no independent human review claimed.",
+  "ai": [
+    "OpenAI Codex — converted the example to integer counts, enumerated all rotations, checked both moments and drafted this replication."
+  ],
+  "license": "CC-BY-4.0",
+  "permission": true
+}
