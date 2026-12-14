@@ -6,10 +6,45 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {library, catalogue} from '../lib/library.mjs'
 import {checkNew, parse, validate, maxBytes} from '../lib/record.mjs'
-import {inspect} from '../lib/boundary.mjs'
+import {inspect,resolveSubmission} from '../lib/boundary.mjs'
 import '../scripts/build.mjs'
 import '../checks/participation.mjs'
 const {handle}=await import('../dist/server/index.js')
+
+function forkEvent(branch='patch-1') {
+  const repo='ExampleOwner/Example', base='a'.repeat(40)
+  const source={id:1234,full_name:'Contributor/Example'}
+  const trigger={head_branch:branch,head_sha:'b'.repeat(40),head_repository:source,conclusion:'success',pull_requests:[]}
+  const pr={number:2,state:'open',user:{login:'Contributor'},changed_files:1,
+    base:{ref:'main',repo:{full_name:repo},sha:base},
+    head:{ref:branch,sha:trigger.head_sha,repo:source}}
+  return {repo,base,trigger,pr}
+}
+test('a first-time fork resolves with empty workflow associations and a branch containing a slash',async()=>{
+  const f=forkEvent('research/topic-one')
+  const paths=[]
+  const current=await resolveSubmission({...f,read:async path=>{
+    paths.push(path)
+    if(path==='pulls/2') return f.pr
+    return [f.pr]
+  }})
+  assert.equal(current.user.login,'Contributor')
+  assert.deepEqual(paths,['pulls?state=open&base=main&head=Contributor%3Aresearch%2Ftopic-one&per_page=100','pulls/2'])
+})
+test('the PR lookup rejects missing, ambiguous, changed or cross-repository matches',async()=>{
+  const f=forkEvent()
+  for(const list of [[],[f.pr,f.pr]]) await assert.rejects(resolveSubmission({...f,read:async()=>list}))
+  for(const change of [
+    p=>p.head.repo.id++,p=>p.head.repo=null,p=>p.head.repo.full_name='Another/Example',
+    p=>p.head.ref='patch-2',p=>p.head.sha='c'.repeat(40),p=>p.base.sha='c'.repeat(40),
+    p=>p.base.ref='other',p=>p.base.repo.full_name='Unrelated/Example',p=>p.state='closed',
+    p=>p.number++,p=>p.changed_files++,p=>p.user=null
+  ]) {
+    const changed=structuredClone(f.pr)
+    change(changed)
+    await assert.rejects(resolveSubmission({...f,read:async path=>path==='pulls/2'?changed:[f.pr]}))
+  }
+})
 const fixture={
   version:1,id:'sample-record',title:'Testing a record',summary:'A self-contained test of the validator.',
   status:'method',tags:['checking'],research:'Write a minimal record and compare the results across all three validation paths.',
