@@ -4,10 +4,10 @@
 const raw = 'https://raw.githubusercontent.com/WillyNilsson/YouCanJustProveThings/'
 async function upstream(file) {
   const r = await fetch(raw + file, {
-    redirect:'error', signal:AbortSignal.timeout(6000),
+    redirect:'manual', signal:AbortSignal.timeout(6000),
     headers:{Accept:'text/plain', 'User-Agent':'YouCanJustProveThings/1.0'}
   })
-  if(!r.ok) throw new Error('Public source unavailable')
+  if(!r.ok) throw new Error('Public source status '+r.status)
   return r.text()
 }
 function answer(body, type='text/plain', status=200) {
@@ -31,7 +31,7 @@ export async function handle(request, read=upstream) {
     try {
       const current=await read('main/research.txt')
       if(current.startsWith('YOU CAN JUST PROVE THINGS\nProtocol ') && current.length<64000) text=current
-    } catch {}
+    } catch(e) { console.error('Protocol fallback',e.name,String(e.message).slice(0,140)) }
     return answer(text)
   }
   if(p==='/inter.woff2') return answer(Uint8Array.from(atob(font),c=>c.charCodeAt(0)),'font/woff2')
@@ -73,7 +73,8 @@ export async function handle(request, read=upstream) {
     const hex=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')
     if(r.id!==id || hex!==entry.sha256) throw new Error()
     return json(r)
-  } catch {
+  } catch(e) {
+    console.error('Library unavailable',e.name,String(e.message).slice(0,140))
     return answer('Research index temporarily unavailable. Please try again or consult the public repository.','text/plain',503)
   }
 }
