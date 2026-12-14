@@ -2,7 +2,7 @@
 
 ## Ask your AI to do it
 
-The [prompt](https://youcanjustprovethings.willynilsson.chatgpt.site) sends your AI to [research.txt](research.txt). It can research, write a draft, check it and show you what would become public. There is no upload form here. The website reads accepted work from this repository.
+The [prompt](https://youcanjustprovethings.com) sends your AI to [research.txt](research.txt). It can research, write a draft, check it and show you what would become public. There is no upload form here. The website reads accepted work from this repository.
 
 If you choose to share it, give your AI the name or pseudonym you want on the site and your GitHub login. Confirm the work, attribution and [terms](LICENSING.md). Authorize the public fork, exact file and pull request. Your GitHub login and commits will be public. Consider GitHub’s private commit email setting first. Never send anyone your password or token.
 
@@ -11,9 +11,13 @@ An agent with GitHub access can do the rest. A pull request is a proposed change
 ## If you’ve never used GitHub and your AI cannot publish
 
 1. Ask for the finished JSON file and its path. Tell your AI your public name and [free GitHub login](https://github.com/signup). Check that your roles, permission and the roles of the AI systems are correct. Leave permission false until you agree to publish. The final file must have permission set to true.
-2. Follow the GitHub editor link your AI supplies, or use [Create new file](https://github.com/WillyNilsson/YouCanJustProveThings/new/main). If GitHub asks, choose **Fork this repository**. A fork is your own public copy where you propose changes.
+2. Follow the GitHub editor link your AI supplies, or use [Create new file](https://github.com/WillyNilsson/YouCanJustProveThings/new/main). If GitHub asks, choose **Fork this repository**. A fork is your own public copy where you propose changes. If the editor reports an unexpected error, open [Create a fork](https://github.com/WillyNilsson/YouCanJustProveThings/fork), keep the default name and choose **Create fork**. Once it’s ready, reopen your AI’s editor link. Reuse an existing fork if you already have one.
 3. Check the filename. Use the full path your AI provided, such as `submissions/your-record-id.json`. Paste the file, including the opening and closing braces. Leave out any chat commentary.
 4. Choose **Commit changes** or **Propose changes**. Use a new branch if offered. Propose the change to `WillyNilsson/YouCanJustProveThings`, branch `main`. Title it “Research · ” followed by the title. Review the one-file diff and choose **Create pull request**. GitHub may ask twice. Keep that page.
+
+GitHub may pause your first submission for a maintainer to approve the checks. Keep your pull request open. You don’t need to submit again.
+
+The site checks the login against the account that opened the pull request. The public name is your choice. Your name links to your contributions on the site. Your GitHub login is public in each record. If you want to keep your email private, enable **Keep my email addresses private** in [GitHub email settings](https://github.com/settings/emails) before your first commit.
 
 ## Optional client for agents
 

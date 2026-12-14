@@ -1,7 +1,7 @@
 // Trusted base revision only. No PR-controlled strings go to the shell.
 import { readFileSync } from 'node:fs'
 import { library } from '../lib/library.mjs'
-import { inspect } from '../lib/boundary.mjs'
+import { inspect, resolveSubmission } from '../lib/boundary.mjs'
 import { Invalid, check } from '../lib/record.mjs'
 const {GITHUB_REPOSITORY:repo,GITHUB_SHA:base,GITHUB_TOKEN:token,GITHUB_RUN_ID:run,GITHUB_EVENT_PATH:file}=process.env
 const {workflow_run:trigger}=JSON.parse(readFileSync(file,'utf8'))
@@ -21,13 +21,7 @@ const status=(state,description)=>api('statuses/'+head,{context:'Research / stru
 await status('pending','Checking the file boundary, attribution and structure.')
 try {
   // Do not trust any artifact, output, text or PR number from the intake run.
-  const candidates=(await api('commits/'+head+'/pulls?per_page=100')).filter(p=>
-    p.head.sha===head && p.state==='open' && p.base.ref==='main' && p.base.repo.full_name===repo)
-  check(candidates.length===1 && Number.isSafeInteger(candidates[0].number),'Could not uniquely identify the open pull request.')
-  const current=await api('pulls/'+candidates[0].number)
-  check(current.state==='open' && current.base.ref==='main' && current.head.sha===head && current.base.sha===base,
-    'The PR changed. Update from main and rerun the check.')
-  check(current.changed_files===1, 'Submit only one new record.')
+  const current=await resolveSubmission({read:api,trigger,repo,base})
   await inspect({read:api,base,head,login:current.user.login,...library()})
   await status('success','One valid record. Scientific claims still require scrutiny.')
   console.log('Structure passed. This does not certify the science.')
