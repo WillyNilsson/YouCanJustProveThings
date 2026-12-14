@@ -1,0 +1,48 @@
+name: Publish research index
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-library
+  cancel-in-progress: false
+jobs:
+  index:
+    if: github.repository == 'WillyNilsson/YouCanJustProveThings' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Validate, test and derive public JSON
+        run: |
+          node --test
+          node scripts/build.mjs
+          node scripts/catalogue.mjs
+      - name: Publish only derived data to library
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          remote="https://github.com/$GITHUB_REPOSITORY.git"
+          header=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
+          echo "::add-mask::$header"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $header"
+          # The index has separate history. Keep older editions and never force push.
+          cd .library
+          git init -q --initial-branch=library
+          git add --all
+          tree=$(git write-tree)
+          parent=()
+          if git ls-remote --exit-code "$remote" refs/heads/library > /dev/null; then
+            git fetch --depth=1 "$remote" refs/heads/library
+            parent=(-p FETCH_HEAD)
+          fi
+          next=$(git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit-tree "$tree" "${parent[@]}" -m "Index $GITHUB_SHA")
+          latest=$(git ls-remote "$remote" refs/heads/main | cut -f1)
+          if [[ "$latest" != "$GITHUB_SHA" ]]; then echo "Superseded by main"; exit 0; fi
+          git push "$remote" "$next:refs/heads/library"

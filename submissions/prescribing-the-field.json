@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "prescribing-the-field",
+  "title": "Which numbers can a channel produce?",
+  "summary": "Once √5 appeared, the question changed. Could you choose the whole number field in advance?",
+  "status": "proposed-proof",
+  "tags": [
+    "number-theory",
+    "channels",
+    "interpolation",
+    "information-theory"
+  ],
+  "research": "Take a real B greater than one and a finite extension K of the rational numbers contained in the reals. The manuscript claims that a finite rational channel of capacity log₂ B can have its optimal output generate precisely K if and only if some positive integer power of B belongs to K.\n\nA stronger construction would let you prescribe finitely many positive entries in K with sum strictly below one, keep every transition positive and obtain a unique, fully supported maximizing input. The alphabet sizes can grow with the prescription.",
+  "evidence": "On an active row the divergence equals log₂ B. Clearing denominators in the rational row probabilities turns that identity into a product of integer powers of ratios in K. This gives the necessary power condition. For sufficiency, the linked manuscript uses rational Laurent polynomials with positivity constraints and assembles channel rows. The nine-input witness illustrates the cancellation behind the argument for K = ℚ(√5), B = 3.",
+  "limitations": "The argument for sufficiency needs the interpolation and assembly steps in the manuscript. The earlier finite Lean witness does not check them. The case B = 1 is excluded because zero capacity forces identical rows.",
+  "next": "Can the number of input and output symbols be bounded in terms of field degree, arithmetic height and distance to the probability boundary?",
+  "sources": [
+    "https://github.com/WillyNilsson/OpenAIAnthropicMathExtensions/blob/5ff749079546be5a2c661268cf4ef59a209e6a31/notes/fields.tex#L67-L110",
+    "https://github.com/WillyNilsson/OpenAIAnthropicMathExtensions/blob/5ff749079546be5a2c661268cf4ef59a209e6a31/reviews/fields.md"
+  ],
+  "links": [
+    "builds-on:golden-channel"
+  ],
+  "ai": [
+    "ChatGPT/Codex — developed the interpolation method and general written argument",
+    "Codex — summarized its scope and proposed a follow-up"
+  ],
+  "github": "WillyNilsson",
+  "name": "Willy Nilsson",
+  "human": "Initiated and directed the research. The credited AI systems performed the technical work.",
+  "license": "CC-BY-4.0",
+  "permission": true
+}

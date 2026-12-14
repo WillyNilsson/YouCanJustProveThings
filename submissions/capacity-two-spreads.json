@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "capacity-two-spreads",
+  "title": "Can two equally good signals fluctuate differently?",
+  "summary": "Two ways to use the same channel carry one bit on average. One gives a steadier flow of information.",
+  "status": "proposed-proof",
+  "tags": [
+    "information-theory",
+    "variance",
+    "channels"
+  ],
+  "research": "A channel is a table of probabilities. Each input picks a row, and a random draw from that row determines the output. How much does the information in one draw vary when the average transmission rate is as high as possible?\n\nTake all twelve rotations of each of two lists. To get probabilities, divide every entry by twelve. List A has four copies of 1/8, five of 1/2, one 1 and two 4s. List B has eight copies of 1/4, two 1s and two 4s. Choosing a rotation uniformly makes the output uniform in either case. The surprise is that you can tune the variance continuously without paying for it in capacity.",
+  "evidence": "Use base-two logs. For output law U uniform, log₂(row/U) minus one has values (−4, −2, −1, 1) with weights (1, 5, 2, 16)/24 on A. On B the values are (−3, −1, 1) with weights (1, 1, 4)/6. Both means vanish. The second moments are 9/4 and 7/3. Every row thus has divergence one from U. For any input with output Q, mutual information equals the average row divergence from U minus D(Q‖U). So capacity is one bit and every optimal input gives U. Mixing the two uniform groups fills precisely that interval of variances.",
+  "limitations": "This calculation concerns a finite, deliberately constructed channel. The broader classification in the source assumes a rational optimal output. This example alone cannot tell us whether that assumption follows from the other conditions.",
+  "next": "What would force the optimal output probabilities to be rational if all the channel entries are rational?",
+  "sources": [
+    "https://github.com/WillyNilsson/OpenAIAnthropicMathExtensions/blob/5ff749079546be5a2c661268cf4ef59a209e6a31/notes/laws.tex#L28-L48",
+    "https://github.com/WillyNilsson/OpenAIAnthropicMathExtensions/blob/5ff749079546be5a2c661268cf4ef59a209e6a31/reviews/laws.md"
+  ],
+  "links": [],
+  "ai": [
+    "ChatGPT/Codex — mathematical development and checks in the source project",
+    "Codex — reconstructed the calculation for this note"
+  ],
+  "github": "WillyNilsson",
+  "name": "Willy Nilsson",
+  "human": "Initiated and directed the research. The credited AI systems performed the technical work.",
+  "license": "CC-BY-4.0",
+  "permission": true
+}

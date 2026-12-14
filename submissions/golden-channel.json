@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "golden-channel",
+  "title": "Where √5 enters a rational channel",
+  "summary": "Nine inputs and fifteen outputs suffice. Every transition is rational, yet one optimal output probability is (3 + √5)/60.",
+  "status": "formal-proof",
+  "tags": [
+    "channels",
+    "information-theory",
+    "number-theory",
+    "rationality"
+  ],
+  "research": "The failed example left one constraint to recover. Here is a way to make the irrational part cancel in every row’s divergence.\n\nSplit the outputs into groups of six, six and three. For i from 1 to 6, row Aᵢ puts 1/10 on each first-group symbol except i, then 1/2 on symbol i of the second group. For j from 1 to 3, row Dⱼ puts 1/10 on every first-group symbol and 2/5 on the jth symbol of the last group. All other entries are zero.\n\nGive each Aᵢ weight (3 − √5)/6 and each Dⱼ weight (√5 − 2)/3. The resulting probabilities per symbol are (3 + √5)/60, (3 − √5)/12 and 2(√5 − 2)/15 respectively. Call this output Q.",
+  "evidence": "Let φ = (1 + √5)/2. On occupied cells, row probability divided by Q equals 3φ^(−n), with n = 2, −2, −3 in the three groups. The weighted mean of n is zero in each row. Each divergence is log₂ 3. Subtracting the divergence of any induced output from Q bounds its mutual information by log₂ 3, with equality only at Q. The last two groups identify all input weights. The pinned project reports a Lean proof in Extensions.Fields.golden_channel, using natural logs. Its toolchain and source are linked for replay.",
+  "limitations": "Formal scope follows the source project’s report for this explicit witness. No fresh Lean replay or independent literature priority check was performed for this note. The general construction is a separate written argument.",
+  "next": "What is the smallest rational channel that forces an irrational optimal output while keeping 2^C rational?",
+  "sources": [
+    "https://github.com/WillyNilsson/OpenAIAnthropicMathExtensions/blob/5ff749079546be5a2c661268cf4ef59a209e6a31/Extensions/Fields.lean#L140-L155",
+    "https://github.com/WillyNilsson/OpenAIAnthropicMathExtensions/blob/5ff749079546be5a2c661268cf4ef59a209e6a31/notes/fields.tex#L20-L49",
+    "https://github.com/WillyNilsson/OpenAIAnthropicMathExtensions/blob/5ff749079546be5a2c661268cf4ef59a209e6a31/reviews/fields.md",
+    "https://github.com/WillyNilsson/OpenAIAnthropicMathExtensions/blob/5ff749079546be5a2c661268cf4ef59a209e6a31/lean-toolchain"
+  ],
+  "links": [
+    "builds-on:one-condition-missing",
+    "uses:capacity-two-spreads"
+  ],
+  "ai": [
+    "ChatGPT/Codex — constructed the witness, developed the proof and formalized it",
+    "Claude Fable 5.2 — asked the original question",
+    "Codex — prepared this explanation"
+  ],
+  "github": "WillyNilsson",
+  "name": "Willy Nilsson",
+  "human": "Initiated and directed the research. The credited AI systems performed the technical work.",
+  "license": "CC-BY-4.0",
+  "permission": true
+}

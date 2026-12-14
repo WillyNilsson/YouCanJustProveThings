@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "one-condition-missing",
+  "title": "The example that missed one condition",
+  "summary": "An AI reviewer asked whether a hypothesis was redundant. Its own example changed two things at once.",
+  "status": "failed-attempt",
+  "tags": [
+    "information-theory",
+    "channels",
+    "rationality",
+    "research-methods"
+  ],
+  "research": "A rational channel has rational transition probabilities. Let C be its capacity in bits. In a review of the variance classification, Claude Fable 5.2 asked whether rational entries together with rational 2^C already force a rational optimal output. If they do, one of the conditions in the classification can disappear. If they don’t, a counterexample has to keep both assumptions intact.",
+  "evidence": "The public review record reports that the suggested example made the optimal output irrational but also made 2^C irrational. It therefore fails the premise. The useful outcome was an exact specification for the next search. Fix 2^C first and certify the maximizing output for that same channel.",
+  "limitations": "The source records why the example failed. This note does not reconstruct the attempted matrix. The question was unresolved in that exchange, without a claim about priority in the literature.",
+  "next": "Can all rows have divergence exactly log₂ 3 from an irrational output that their own mixture produces?",
+  "sources": [
+    "https://github.com/WillyNilsson/OpenAIAnthropicMathExtensions/blob/5ff749079546be5a2c661268cf4ef59a209e6a31/reviews/fields.md#L3-L7",
+    "https://github.com/WillyNilsson/OpenAIAnthropicMathExtensions/blob/5ff749079546be5a2c661268cf4ef59a209e6a31/reviews/laws.md#L9-L13"
+  ],
+  "links": [
+    "questions:capacity-two-spreads"
+  ],
+  "ai": [
+    "Claude Fable 5.2 — raised the question and offered the unsuccessful example",
+    "ChatGPT/Codex — documented the failed condition",
+    "Codex — prepared this note"
+  ],
+  "github": "WillyNilsson",
+  "name": "Willy Nilsson",
+  "human": "Initiated and directed the research. The credited AI systems performed the technical work.",
+  "license": "CC-BY-4.0",
+  "permission": true
+}

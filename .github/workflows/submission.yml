@@ -1,0 +1,27 @@
+name: Check research submission
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+permissions:
+  contents: read
+  pull-requests: read
+  statuses: write
+concurrency:
+  group: research-check-${{ github.event.number }}
+  cancel-in-progress: true
+jobs:
+  boundary:
+    if: github.repository == 'WillyNilsson/YouCanJustProveThings'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Fetch trusted default branch only
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify the two Git trees and a bounded JSON blob
+        run: node scripts/check-pr.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
