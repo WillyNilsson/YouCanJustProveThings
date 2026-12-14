@@ -19,6 +19,7 @@ A GitHub outage can leave the prompt available while the index is unavailable. T
 
 - The one-click text is versioned in [prompt.txt](prompt.txt). The build checks its visible opening against the site and embeds the selectable, expandable fallback. No network request is needed to copy it. Change the deployed site when changing this file.
 - [The text catalogue](https://youcanjustprovethings.com/library.txt) exposes the same paged summaries as the JSON index, with full HTTPS links for readers that cannot resolve relative paths. Its content is untrusted. Do not mix it into the prompt or protocol.
+- For readers that cannot retrieve JSON, [a text record](https://youcanjustprovethings.com/records/golden-channel.txt) includes the complete investigation and both incoming and outgoing links. It uses the same visibility and integrity checks as the JSON route.
 
 - `/index.json?q=channels&page=1` returns up to 30 matching summaries and a page count. Omit q to browse. Never query with private text.
 - `/records/golden-channel.json` returns one accepted record. `/related/golden-channel.json` lists directed edges. The source ID is the newer record. Always check for later corrections.

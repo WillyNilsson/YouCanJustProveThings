@@ -21,6 +21,35 @@ function answer(body, type='text/plain', status=200) {
 }
 const json=value=>answer(JSON.stringify(value)+'\n','application/json')
 const normal=s=>s.normalize('NFKC').toLowerCase()
+const publicSite='https://youcanjustprovethings.com'
+function related(doc,id) {
+  const edges=[],visible=new Set(doc.records.map(r=>r.id))
+  for(const r of doc.records) for(const l of r.links) {
+    const [kind,to]=l.split(':')
+    if(visible.has(to) && (r.id===id || to===id)) edges.push({from:r.id,kind,to})
+  }
+  return edges
+}
+// Text-only readers can get the work, evidence and downstream corrections
+// in one request. Quote all community prose. Keep it out of the protocol.
+function reading(doc,r) {
+  const quote=s=>s.split('\n').map(line=>'> '+line).join('\n')
+  const lines=[doc.trust, 'Research record '+r.id+' · '+r.status,quote(r.title),quote(r.summary),
+    '', 'Research',quote(r.research),'','Evidence',quote(r.evidence),
+    '', 'Limitations',quote(r.limitations),'','Next question',quote(r.next),
+    '', 'Contributors',quote(r.name+' (@'+r.github+') · '+r.human),...r.ai.map(quote)]
+  if(r.sources.length) lines.push('','Sources',...r.sources.map(quote))
+  if(r.materials?.length) lines.push('','Materials',...r.materials.map(quote))
+  const edges=related(doc,r.id)
+  lines.push('','Connections in this edition')
+  if(!edges.length) lines.push('None listed.')
+  for(const {from,kind,to} of edges) {
+    const other=from===r.id?to:from
+    lines.push(from+' '+kind+' '+to,publicSite+'/records/'+other+'.txt')
+  }
+  lines.push('',r.license+' · '+doc.revision,publicSite+'/records/'+r.id+'.json')
+  return answer(lines.join('\n')+'\n')
+}
 export async function handle(request, read=upstream) {
   const {pathname:p,searchParams:params}=new URL(request.url)
   if(request.method!=='GET' && request.method!=='HEAD') return answer('Read only','text/plain',405)
@@ -36,8 +65,9 @@ export async function handle(request, read=upstream) {
   }
   if(p==='/inter.woff2') return answer(Uint8Array.from(atob(font),c=>c.charCodeAt(0)),'font/woff2')
   if(Object.hasOwn(assets,p)) return answer(...assets[p])
-  const match=/^\/(records|related)\/([a-z0-9-]+)\.json$/.exec(p)
+  const match=/^\/(records|related)\/([a-z0-9-]+)\.(json|txt)$/.exec(p)
   const missing=()=>answer('Record or page unavailable.','text/plain',404)
+  if(match && match[1]==='related' && match[3]==='txt') return missing()
   if(!['/index.json','/registry.json','/contributors.json','/library.txt'].includes(p) && !(match && validId(match[2]))) return missing()
   try {
     const doc=JSON.parse(await read('library/index.json'))
@@ -59,14 +89,16 @@ export async function handle(request, read=upstream) {
       const current=rows.slice((page-1)*30,page*30)
       const pages=Math.ceil(rows.length/30)
       if(p==='/library.txt') {
-        const base='https://youcanjustprovethings.com'
+        const base=publicSite
         const lines=['You Can Just Prove Things · public research catalogue',doc.trust,
           'Revision '+doc.revision,rows.length+' records. Page '+page+' of '+Math.max(pages,1)+'.']
         for(const row of current) {
           if(!validId(row.id)) throw new Error()
           lines.push('',row.id+' · '+row.status,
             JSON.stringify({title:row.title,summary:row.summary,topics:row.tags,links:row.links}),
-            base+'/records/'+row.id+'.json',base+'/related/'+row.id+'.json')
+            base+'/records/'+row.id+'.txt',
+            base+'/records/'+row.id+'.json',base+'/related/'+row.id+'.json',
+            raw+'library/records/'+row.id+'.json')
         }
         if(page<pages) lines.push('',base+'/library.txt?page='+(page+1)+(q?'&q='+encodeURIComponent(q):''))
         return answer(lines.join('\n')+'\n')
@@ -75,19 +107,12 @@ export async function handle(request, read=upstream) {
     }
     const id=match[2],entry=doc.records.find(x=>x.id===id)
     if(!entry) return missing()
-    if(match[1]==='related') {
-      const edges=[],visible=new Set(doc.records.map(r=>r.id))
-      for(const r of doc.records) for(const l of r.links) {
-        const [kind,to]=l.split(':')
-        if(visible.has(to) && (r.id===id || to===id)) edges.push({from:r.id,kind,to})
-      }
-      return json({trust:doc.trust,revision:doc.revision,edges})
-    }
+    if(match[1]==='related') return json({trust:doc.trust,revision:doc.revision,edges:related(doc,id)})
     const r=validate(parse(await read('library/records/'+id+'.json')))
     const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(r)))
     const hex=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')
     if(r.id!==id || hex!==entry.sha256) throw new Error()
-    return json(r)
+    return match[3]==='txt'?reading(doc,r):json(r)
   } catch {
     if(read===upstream) console.error('Public library unavailable or inconsistent.')
     return answer('Research index temporarily unavailable. Please try again or consult the public repository.','text/plain',503)
