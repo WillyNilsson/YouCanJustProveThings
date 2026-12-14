@@ -38,7 +38,7 @@ export async function handle(request, read=upstream) {
   if(Object.hasOwn(assets,p)) return answer(...assets[p])
   const match=/^\/(records|related)\/([a-z0-9-]+)\.json$/.exec(p)
   const missing=()=>answer('Record or page unavailable.','text/plain',404)
-  if(!['/index.json','/registry.json','/contributors.json'].includes(p) && !(match && validId(match[2]))) return missing()
+  if(!['/index.json','/registry.json','/contributors.json','/library.txt'].includes(p) && !(match && validId(match[2]))) return missing()
   try {
     const doc=JSON.parse(await read('library/index.json'))
     if(!Array.isArray(doc.records) || doc.version!==1 || !/^[a-f0-9]{40}$/.test(doc.revision)) throw new Error()
@@ -52,19 +52,34 @@ export async function handle(request, read=upstream) {
       }
       return json({trust:doc.trust,revision:doc.revision,people:[...people.values()]})
     }
-    if(p==='/index.json') {
+    if(p==='/index.json' || p==='/library.txt') {
       const q=normal(params.get('q')||'').trim(), page=Number(params.get('page')||1)
       if(!Number.isSafeInteger(page)||page<1||page>100000||q.length>160) return answer('Invalid search or page.','text/plain',400)
       const rows=doc.records.filter(r=>normal([r.id,r.name,r.github,r.summary,r.title,r.status,r.project?.title,...r.tags].join(' ')).includes(q))
-      return json({...doc,page,total:rows.length,pages:Math.ceil(rows.length/30),records:rows.slice((page-1)*30,page*30)})
+      const current=rows.slice((page-1)*30,page*30)
+      const pages=Math.ceil(rows.length/30)
+      if(p==='/library.txt') {
+        const base='https://youcanjustprovethings.com'
+        const lines=['You Can Just Prove Things · public research catalogue',doc.trust,
+          'Revision '+doc.revision,rows.length+' records. Page '+page+' of '+Math.max(pages,1)+'.']
+        for(const row of current) {
+          if(!validId(row.id)) throw new Error()
+          lines.push('',row.id+' · '+row.status,
+            JSON.stringify({title:row.title,summary:row.summary,topics:row.tags,links:row.links}),
+            base+'/records/'+row.id+'.json',base+'/related/'+row.id+'.json')
+        }
+        if(page<pages) lines.push('',base+'/library.txt?page='+(page+1)+(q?'&q='+encodeURIComponent(q):''))
+        return answer(lines.join('\n')+'\n')
+      }
+      return json({...doc,page,total:rows.length,pages,records:current})
     }
     const id=match[2],entry=doc.records.find(x=>x.id===id)
     if(!entry) return missing()
     if(match[1]==='related') {
-      const edges=[]
+      const edges=[],visible=new Set(doc.records.map(r=>r.id))
       for(const r of doc.records) for(const l of r.links) {
         const [kind,to]=l.split(':')
-        if(r.id===id || to===id) edges.push({from:r.id,kind,to})
+        if(visible.has(to) && (r.id===id || to===id)) edges.push({from:r.id,kind,to})
       }
       return json({trust:doc.trust,revision:doc.revision,edges})
     }

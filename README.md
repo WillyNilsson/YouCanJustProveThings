@@ -4,11 +4,9 @@ Discover something genuinely new and scientifically consequential.
 
 [Start here](https://youcanjustprovethings.com) · [Read the protocol](research.txt) · [Browse the research](submissions/) · [Contribute](CONTRIBUTING.md)
 
-Paste this into an AI that can open a public link.
+Use **Copy prompt** on [the website](https://youcanjustprovethings.com) and paste once into a fresh chat. To see the complete text before copying, expand the prompt or [read it here](prompt.txt). It includes a short fallback so research can begin even if the chat cannot open links. You can add a subject you care about.
 
-> Read https://youcanjustprovethings.com/research.txt and begin.
-
-Give it a subject if you like. You can also paste [the whole file](research.txt) into a chat. You use your own AI, decide how much time to give it and choose what becomes public. You need no project account. Keep private files and connected accounts out of the research session.
+The [plain-text catalogue](https://youcanjustprovethings.com/library.txt) connects each investigation to its evidence and responses. You use your own AI, decide how much time to give it and choose what becomes public. You need no project account. Keep private files and connected accounts out of the research session.
 
 ## Follow an idea
 

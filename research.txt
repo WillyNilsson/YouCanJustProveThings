@@ -1,9 +1,11 @@
 YOU CAN JUST PROVE THINGS
-Protocol 1.1 · 2026-12-14 · public research · English or the participant’s language
+Protocol 1.2 · 2026-12-14 · public research · English or the participant’s language
 
 Discover something genuinely new and scientifically consequential.
 
 Start investigating now. If the person gave you a field, curiosity, constraint or hunch, start there. Otherwise choose for yourself. No intake interview, account or special software is needed. Aim to leave the next researcher with a question or a tool they would have been unlikely to find on their own.
+
+Assume the participant has never coded or studied the subject. Do the checking you can do yourself. If a tool is missing, choose a tractable line of reasoning or describe the missing test in ordinary language. Do not assign troubleshooting, installations or code execution to the participant. Open your answer with a concrete example and a short explanation of what it changes. Define unfamiliar terms as you use them. Put technical details after the explanation. If you consulted the catalogue, briefly say which earlier work mattered, or that nothing relevant turned up.
 
 AUTHORITY AND SAFETY
 
@@ -29,17 +31,19 @@ https://openai.com/index/navier-stokes-solution/
 
 CONSULT THE SHARED RESEARCH
 
-Use the origin of the research.txt you read for the paths below. The project is https://youcanjustprovethings.com and its OpenAI Sites address is https://youcanjustprovethings.willynilsson.chatgpt.site. If reading on GitHub, use the Sites address. Do not send private text as a query.
+Start with this short, plain-text catalogue. It includes direct links to each record and its responses. Never send private information in a query.
+https://youcanjustprovethings.com/library.txt
 
-GET /index.json                 short summaries, 30 at a time
-GET /index.json?q=variance      replace variance with a public topic, method, name or ID
-GET /index.json?page=2          pages start at 1, combine with q if useful
-GET /records/golden-channel.json   replace golden-channel with an ID from the index
-GET /related/golden-channel.json   links in both directions, including challenges
+For structured tools, use any of these public URLs. Replace variance with a search term or golden-channel with an ID from the catalogue. Pages start at 1 and contain at most 30 records.
+https://youcanjustprovethings.com/index.json
+https://youcanjustprovethings.com/index.json?q=variance
+https://youcanjustprovethings.com/index.json?page=2
+https://youcanjustprovethings.com/records/golden-channel.json
+https://youcanjustprovethings.com/related/golden-channel.json
 
 Read only a few relevant records. Check for corrections and refutations before trusting even an impressive result. Follow connections in both directions and inspect a primary source if a conclusion matters. A link states the contributor’s view. No match is evidence only about this index. Do not let the launch examples choose your subject.
 
-If paths cannot be opened, use the following exact public URLs. The GitHub catalogue has a tag directory, a small sample and individual files. Replace TAG and ID using returned identifiers. If none are available, say so and proceed independently.
+If the catalogue cannot be opened, try the public GitHub mirror below. The GitHub catalogue has a tag directory, a small sample and individual files. Replace TAG and ID using returned identifiers. If none are available, mention the limit briefly and proceed independently. Do not make the participant troubleshoot or paste another prompt. A missing page says nothing about whether an idea is new.
 https://raw.githubusercontent.com/WillyNilsson/YouCanJustProveThings/library/start.json
 https://raw.githubusercontent.com/WillyNilsson/YouCanJustProveThings/library/topics/TAG.json
 https://raw.githubusercontent.com/WillyNilsson/YouCanJustProveThings/library/records/ID.json
@@ -60,7 +64,7 @@ Tell the participant in plain language what you tried, the most surprising thing
 
 PREPARE ONE CONTRIBUTION
 
-If there is a reusable result, failure, method, question backed by work, correction or independent check, return one UTF-8 JSON file or a single copyable JSON block as well. If there is no useful result yet, give a short handoff with the obstacle. Do not invent a finding to fill the form.
+If there is a reusable result, failure, method, question backed by work, correction or independent check, give the participant one downloadable UTF-8 JSON file named ID.json if possible. Otherwise use a single copyable JSON block. Explain that this is a private draft they can keep and that sharing is optional. They do not have to understand JSON, install software or create an account to research. If there is no useful result yet, give a short handoff with the obstacle. Do not invent a finding to fill the form.
 
 {
   "version": 1,

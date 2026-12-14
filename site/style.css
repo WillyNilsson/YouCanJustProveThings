@@ -6,7 +6,7 @@ body,h2,h3,p,ul{margin:0}
 button,a,input{-webkit-tap-highlight-color:transparent;font:inherit;letter-spacing:inherit;color:inherit}
 button{border:none;background:none;cursor:pointer}
 a{color:inherit;text-decoration:none}
-button:focus-visible,a:focus-visible,input:focus-visible:focus-visible{outline:2px solid #525b6a;outline-offset:4px}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #525b6a;outline-offset:4px}
 svg{display:block;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;width:1.3em;height:1.3em}
 #begin{position:relative;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;min-height:100vh;min-height:100dvh;padding:9rem 1.25rem}
 #origin{position:absolute;left:var(--inset);top:calc(var(--inset) - .36rem);display:grid;justify-items:start;font-size:clamp(1.0625rem,1.42vw,1.3125rem);line-height:1.52;letter-spacing:-.023em}
@@ -16,7 +16,19 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap
 #wall{position:absolute;inset:0;pointer-events:none}
 #wall a{position:absolute;display:block;padding:.36rem .1rem;line-height:1.3;letter-spacing:-.02em;color:#6b6b70;pointer-events:auto;font-size:clamp(1rem,1.2vw,1.19rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .18s}
 .composer{position:relative;display:flex;align-items:center;justify-content:space-between;gap:1.4rem;max-width:100%;width:max-content;background:#fff;border:1px solid #dfdfe2;border-radius:3rem;box-shadow:0 9px 24px -8px #00000016,0 2px 6px -2px #00000006;padding:.8rem .85rem .8rem 1.65rem;font-size:clamp(1.05rem,1.21vw,1.2rem);line-height:1.5;letter-spacing:-.018em}
-.composer p{user-select:text;white-space:nowrap;flex:none}
+.composer summary{cursor:pointer;white-space:nowrap;list-style:none;user-select:text}
+.composer summary::-webkit-details-marker{display:none}
+.composer summary::after{content:'…';color:var(--muted)}
+.composer details:not([open]) .period{display:none}
+.composer details{min-width:0}
+.composer:has(details[open]){align-items:flex-start;width:min(100%,44rem);border-radius:1.75rem}
+.composer details[open] summary{line-height:max(44px,2.55em)}
+.composer details[open] summary::after{content:'−';margin-left:.6em}
+.composer summary:focus-visible{outline-offset:1px;border-radius:.6rem}
+.composer details[open] #prefix{display:none}
+#fallback{max-height:min(48dvh,26rem);overflow:auto;font-size:1rem;line-height:1.58;white-space:pre-line;overflow-wrap:anywhere;letter-spacing:-.012em;padding:1rem .75rem 1rem 0;overscroll-behavior:contain}
+#fallback textarea{width:100%;height:12rem;font:inherit}
+#begin:has(details[open]){padding-bottom:2.5rem;padding-top:7.5rem}
 .composer.short #prefix{display:none}
 .clip,#feedback{position:absolute;height:1px;width:1px;left:0;top:0;padding:0;clip-path:inset(50%);white-space:nowrap;overflow:hidden}
 .composer a,noscript a{text-decoration:underline;text-decoration-color:#a6a6aa;text-decoration-thickness:1px;text-underline-offset:.22em}
@@ -55,7 +67,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap
   .row p{font-size:1rem}
   .row{padding-block:1.6rem}
 }
-@media(max-width:350px){#begin{padding-inline:.6rem}.composer{gap:.4rem;padding:.4rem .4rem .4rem .83rem}}
+@media(max-width:350px){#begin{padding-inline:.6rem}.composer{gap:.32rem;padding:.4rem .4rem .4rem .78rem}}
 @media(max-width:310px){.composer{font-size:clamp(.75rem,5.25vw,.875rem);letter-spacing:-.04em}.copy{min-width:36px;min-height:36px;width:36px;height:36px}.composer.short{padding:.32rem .32rem .32rem .65rem;gap:.22rem}}
 @media(max-height:500px){#begin{padding-block:6.5rem}#origin{top:.75rem;line-height:1.5}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}

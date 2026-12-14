@@ -42,23 +42,40 @@ async function copy(text) {
 }
 // The full canonical URL stays in the copied text even on narrow screens.
 $('#prompt a').title=$('#prompt a').textContent
+const full=$('#full-prompt')
+const copyText=prompt.textContent+'\n\n'+$('#fallback').textContent
+full.ontoggle=()=>{
+  $('#wall').hidden=full.open
+  if(!full.open) { fitPrompt(); wall() }
+}
+full.addEventListener('keydown',e=>{
+  if(e.key==='Escape') { full.open=false;full.querySelector('summary').focus() }
+})
 function fitPrompt() {
   // A short label on phones, with exactly the same full URL on the clipboard.
   const box=$('.composer')
   box.classList.remove('short')
-  const css=getComputedStyle(box)
-  const required=prompt.offsetWidth+$('.copy').offsetWidth+parseFloat(css.columnGap)+parseFloat(css.paddingLeft)+parseFloat(css.paddingRight)
-  if(required > box.clientWidth+1) box.classList.add('short')
+  const line=full.querySelector('summary')
+  if(line.scrollWidth>line.clientWidth+1) box.classList.add('short')
 }
 new ResizeObserver(fitPrompt).observe($('#begin'))
 document.fonts.ready.then(fitPrompt)
 fitPrompt()
 $('.copy').onclick=async()=>{
-  const ok=await copy(prompt.textContent)
+  const ok=await copy(copyText)
   $('.copy').classList.toggle('done',ok)
   $('#feedback').textContent=ok?'Copied':'Copy the text manually'
   $('#feedback').classList.toggle('failed',!ok)
-  if(!ok) window.prompt('Copy the prompt',prompt.textContent)
+  if(!ok) {
+    full.open=true
+    const box=document.createElement('textarea')
+    box.value=copyText
+    box.readOnly=true
+    box.setAttribute('aria-label','Select and copy the full prompt')
+    $('#fallback').replaceChildren(box)
+    box.select()
+    $('#feedback').textContent='Select and copy the text.'
+  }
   clearTimeout(clock)
   clock=setTimeout(()=>{$('.copy').classList.remove('done');$('#feedback').textContent='';$('#feedback').classList.remove('failed')},2200)
 }

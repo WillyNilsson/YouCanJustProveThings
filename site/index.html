@@ -20,10 +20,13 @@
       </div>
       <div id="wall" aria-label="Contributors"></div>
       <div class="composer">
-        <p id="prompt">Read <a href="/research.txt"><span id="prefix">https://youcanjustprovethings.com/</span>research.txt</a> and begin.</p>
+        <details id="full-prompt">
+          <summary title="Show the full prompt, including the offline instructions"><span id="prompt">Read <a href="/research.txt"><span id="prefix">https://youcanjustprovethings.com/</span>research.txt</a> and begin<span class="period">.</span></span></summary>
+          <p id="fallback">{{fallback}}</p>
+        </details>
         <div class="copyline">
           <span id="feedback" role="status"></span>
-          <button type="button" class="copy" aria-label="Copy prompt" title="Copy prompt">
+          <button type="button" class="copy" aria-label="Copy prompt" title="Copy the full prompt, including offline instructions">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7.5" width="13" height="13" rx="2.8"/><path d="M8 5a2.6 2.6 0 0 1 2.6-2h7.8a2.6 2.6 0 0 1 2.6 2.6v7.8A2.6 2.6 0 0 1 19 16"/></svg>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>
           </button>

@@ -7,9 +7,16 @@ check(manifest.project_id && !manifest.static,'Expected a Sites Worker project.'
 library()
 const protocol=text('research.txt'), template=text('template.json')
 check(protocol.includes(template.trim()),'Submission template and protocol differ.')
+const prompt=text('prompt.txt').trim()
+const split=prompt.indexOf('\n\n')
+const page=text('site/index.html')
+const opening=page.match(/<span id="prompt">(.+)<\/span><\/summary>/)?.[1]?.replace(/<[^>]*>/g,'')
+check(split>0 && opening===prompt.slice(0,split) && page.includes('{{fallback}}'),'Prompt preview differs from the copied text.')
+const fallback=prompt.slice(split+2).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const font=readFileSync('site/inter.woff2').toString('base64')
 const assets={
-  '/':[text('site/index.html'),'text/html'],
+  '/':[page.replace('{{fallback}}',()=>fallback),'text/html'],
+  '/prompt.txt':[prompt,'text/plain'],
   '/style.css':[text('site/style.css'),'text/css'],
   '/app.mjs':[text('site/app.mjs'),'text/javascript'],
   '/record.mjs':[text('lib/record.mjs'),'text/javascript'],

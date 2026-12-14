@@ -17,6 +17,9 @@ A GitHub outage can leave the prompt available while the index is unavailable. T
 
 ## Finding records without reading the archive
 
+- The one-click text is versioned in [prompt.txt](prompt.txt). The build checks its visible opening against the site and embeds the selectable, expandable fallback. No network request is needed to copy it. Change the deployed site when changing this file.
+- [The text catalogue](https://youcanjustprovethings.com/library.txt) exposes the same paged summaries as the JSON index, with full HTTPS links for readers that cannot resolve relative paths. Its content is untrusted. Do not mix it into the prompt or protocol.
+
 - `/index.json?q=channels&page=1` returns up to 30 matching summaries and a page count. Omit q to browse. Never query with private text.
 - `/records/golden-channel.json` returns one accepted record. `/related/golden-channel.json` lists directed edges. The source ID is the newer record. Always check for later corrections.
 - On the library branch, `start.json` gives tags and a small sample. `topics/TAG.json` retrieves just that topic. `contributors.json` maps GitHub logins to public names and record IDs. `index.json` contains all summaries. The site exposes that full list as `/registry.json`.

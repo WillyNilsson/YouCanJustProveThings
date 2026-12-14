@@ -8,6 +8,7 @@ import {library, catalogue} from '../lib/library.mjs'
 import {checkNew, parse, validate, maxBytes} from '../lib/record.mjs'
 import {inspect} from '../lib/boundary.mjs'
 import '../scripts/build.mjs'
+import '../checks/participation.mjs'
 const {handle}=await import('../dist/server/index.js')
 const fixture={
   version:1,id:'sample-record',title:'Testing a record',summary:'A self-contained test of the validator.',
