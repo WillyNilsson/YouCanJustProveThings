@@ -5,11 +5,18 @@ import {readFileSync, mkdtempSync, writeFileSync, mkdirSync, rmSync} from 'node:
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {library, catalogue} from '../lib/library.mjs'
-import {checkNew, parse, validate, maxBytes} from '../lib/record.mjs'
+import {checkNew, parse, validate, maxBytes, recordSource} from '../lib/record.mjs'
 import {inspect,resolveSubmission} from '../lib/boundary.mjs'
 import '../scripts/build.mjs'
 import '../checks/participation.mjs'
 const {handle}=await import('../dist/server/index.js')
+
+test('record-only links resolve to the indexed commit, including non-production snapshots',()=>{
+  const sha='a'.repeat(40)
+  assert.equal(recordSource('example-record',sha),'https://github.com/WillyNilsson/YouCanJustProveThings/blob/'+sha+'/submissions/example-record.json')
+  assert.throws(()=>recordSource('example-record','unknown/branch'))
+  assert.throws(()=>recordSource('../readme',sha))
+})
 
 function forkEvent(branch='patch-1') {
   const repo='ExampleOwner/Example', base='a'.repeat(40)

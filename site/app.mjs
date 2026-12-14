@@ -1,7 +1,7 @@
-import { statuses, validId } from './record.mjs'
+import { statuses, validId, recordSource } from './record.mjs'
 
 const $=selector=>document.querySelector(selector)
-const repo='https://github.com/WillyNilsson/YouCanJustProveThings'
+let revision
 const prompt=$('#prompt'), view=$('#view'), search=$('#searchbar input')
 const start=['golden-channel','oscillators-outside-the-square','one-cell-error','capacity-two-spreads']
 let records=[],people=[],ready=false,error=false
@@ -127,7 +127,7 @@ function primary(r) {
       if(url.protocol==='https:' && !url.username && !url.password) return url.href
     } catch {}
   }
-  return repo+'/blob/main/submissions/'+r.id+'.json'
+  return recordSource(r.id,revision)
 }
 function renderNext() {
   const page=matches.slice(shown,shown+30)
@@ -197,6 +197,7 @@ document.addEventListener('click',event=>{
 if(location.hash) route()
 get('/registry.json').then(doc=>{
   const peopleByLogin=new Map()
+  revision=doc.revision
   records=doc.records
   const rank=r=>start.includes(r.id)?start.indexOf(r.id):start.length
   records.sort((a,b)=>rank(a)-rank(b)||a.title.localeCompare(b.title))
