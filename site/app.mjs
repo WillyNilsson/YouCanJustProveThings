@@ -1,12 +1,12 @@
-import { parse, validate, checkNew, statuses, validId } from './record.mjs'
+import { validate, statuses, validId } from './record.mjs'
 
 const $=selector=>document.querySelector(selector)
 const repo='https://github.com/WillyNilsson/YouCanJustProveThings'
 const hosted='https://youcanjustprovethings.willynilsson.chatgpt.site'
 const prompt=$('#prompt'), view=$('#view'), search=$('#searchbar input')
-const start=['capacity-two-spreads','one-condition-missing','golden-channel','prescribing-the-field','oscillators-outside-the-square','one-cell-error']
+const start=['golden-channel','oscillators-outside-the-square','one-cell-error','capacity-two-spreads']
 let records=[],people=[],byId=new Map(),mode='research',ready=false,error=false,serial=0
-let downloadURL,formState,shown=30,clock
+let shown=30,clock
 
 function elem(type,text,css) {
   const x=document.createElement(type)
@@ -27,37 +27,45 @@ async function get(path) {
   if(!r.ok) throw new Error()
   return r.json()
 }
-async function copy(text,node) {
+async function copy(text) {
   try {
     await navigator.clipboard.writeText(text)
     return true
   } catch {
-    if(node.select) node.select()
-    else {
-      const selection=getSelection(), range=document.createRange()
-      range.selectNodeContents(node)
-      selection.removeAllRanges()
-      selection.addRange(range)
-    }
+    const field=elem('textarea',undefined,'clip')
+    field.value=text
+    field.readOnly=true
+    document.body.append(field)
+    field.select()
     try { return document.execCommand('copy') } catch { return false }
+    finally {field.remove();$('.copy').focus({preventScroll:true})}
   }
 }
 // Copy only a project-controlled URL. The hosted origin works before DNS is ready.
 const url=$('#prompt a')
 const protocolHost=['youcanjustprovethings.com','127.0.0.1','localhost'].includes(location.hostname)
   ?'youcanjustprovethings.com':new URL(hosted).hostname
-url.replaceChildren('https://',document.createElement('wbr'))
-for(const part of protocolHost.split('.')) {
-  if(url.textContent!=='https://') url.append('.',document.createElement('wbr'))
-  url.append(part)
+$('#prefix').textContent='https://'+protocolHost+'/'
+url.title=url.textContent
+function fitPrompt() {
+  // A short label on phones, with exactly the same full URL on the clipboard.
+  const box=$('.composer')
+  box.classList.remove('short')
+  const css=getComputedStyle(box)
+  const required=prompt.offsetWidth+$('.copy').offsetWidth+parseFloat(css.columnGap)+parseFloat(css.paddingLeft)+parseFloat(css.paddingRight)
+  if(required > box.clientWidth+1) box.classList.add('short')
 }
-url.append('/',document.createElement('wbr'),'research.txt')
+new ResizeObserver(fitPrompt).observe($('#begin'))
+document.fonts.ready.then(fitPrompt)
+fitPrompt()
 $('.copy').onclick=async()=>{
-  const ok=await copy(prompt.textContent,prompt)
+  const ok=await copy(prompt.textContent)
   $('.copy').classList.toggle('done',ok)
-  $('#feedback').textContent=ok?'Copied':'Select the prompt and copy it manually.'
+  $('#feedback').textContent=ok?'Copied':'Copy the text manually'
+  $('#feedback').classList.toggle('failed',!ok)
+  if(!ok) window.prompt('Copy the prompt',prompt.textContent)
   clearTimeout(clock)
-  clock=setTimeout(()=>{$('.copy').classList.remove('done');$('#feedback').textContent=''},2600)
+  clock=setTimeout(()=>{$('.copy').classList.remove('done');$('#feedback').textContent='';$('#feedback').classList.remove('failed')},2200)
 }
 
 function wall() {
@@ -90,6 +98,27 @@ const offset=crypto.getRandomValues(new Uint32Array(1))[0]
 new ResizeObserver(wall).observe($('#begin'))
 document.fonts.ready.then(wall)
 
+function sources(row) {
+  if(row.project) return row.project.materials
+  return (row.materials||[]).map(s=>{
+    const kind=s.split(':')[0],href=s.slice(kind.length+1)
+    return [kind[0].toUpperCase()+kind.slice(1)+' · '+new URL(href).hostname,href]
+  })
+}
+function workLinks(row,notes=true) {
+  const items=elem('div',undefined,'resources')
+  for(const [label,href] of sources(row)) {
+    const u=new URL(href)
+    if(u.protocol!=='https:' || u.username || u.password) continue
+    const link=anchor(label,u.href)
+    link.title=u.href
+    items.append(link)
+  }
+  if(notes) for(const [label,id] of (row.project?.notes||[['Read the record',row.id]])) {
+    if(byId.has(id)) items.append(anchor(label,'#record/'+id))
+  }
+  return items
+}
 function displayList() {
   view.replaceChildren()
   if(!ready) {
@@ -120,11 +149,17 @@ function displayList() {
     line.append(anchor('@'+p.github,'https://github.com/'+p.github),' · ',anchor('All contributors','#contributors'))
     view.append(title,line)
     matches=matches.filter(r=>r.github.toLowerCase()===p.github.toLowerCase())
-  } else matches=records.filter(r=>has([r.id,r.title,r.summary,r.name,r.github,r.status,status(r.status),...r.tags].join(' ')))
+  } else matches=records.filter(r=>has([r.id,r.title,r.summary,r.name,r.github,r.status,status(r.status),r.project?.title,r.project?.summary,...r.tags].join(' ')))
+  if(!q) {
+    const included=new Set(matches.flatMap(r=>(r.project?.notes||[]).filter(([,target])=>target!==r.id).map(([,target])=>target)))
+    matches=matches.filter(r=>!included.has(r.id))
+  }
   if(!matches.length) view.append(elem('p','No matching research. Try a different topic, name or ID.','notice'))
   for(const r of matches.slice(0,shown)) {
-    const a=anchor('','#record/'+r.id,'row')
-    a.append(elem(mode==='person'?'h3':'h2',r.title),elem('p',r.summary),elem('span',status(r.status),'metadata'))
+    const a=elem('section',undefined,'row')
+    const heading=elem(mode==='person'?'h3':'h2')
+    heading.append(anchor(r.project?.title||r.title,r.project?.materials[0][1]||'#record/'+r.id))
+    a.append(heading,elem('p',r.project?.summary||r.summary),elem('span',r.project?.scope||status(r.status),'metadata'),workLinks(r))
     view.append(a)
   }
   more(matches.length)
@@ -145,6 +180,8 @@ async function detail(id,token) {
     const a=elem('article'),who=elem('p',undefined,'metadata')
     who.append(person(r),' · '+status(r.status)+' · '+r.id)
     a.append(elem('h2',r.title),who,elem('p',r.summary,'intro'))
+    const publication=records.find(x=>x.project?.notes.some(([,target])=>target===r.id))||r
+    if(sources(publication).length) a.append(workLinks(publication,false))
     const rel=elem('ul')
     const add=(verb,target)=>{
       const x=byId.get(target), item=elem('li',verb+' · ')
@@ -189,57 +226,6 @@ async function detail(id,token) {
   }
 }
 
-function draftText() {
-  return $('#draft').value.trim().replace(/^\x60\x60\x60(?:json)?\s*\n([\s\S]*)\n\x60\x60\x60$/i,'$1').trim()
-}
-function submitView() {
-  const form=$('form'),draft=$('#draft'),name=$('#display'),login=$('#login'),permission=$('#rights')
-  const result=$('#result'),handoff=$('#handoff')
-  if(formState) {draft.value=formState.draft; name.value=formState.name;login.value=formState.github}
-  function changed(event) {
-    handoff.hidden=true
-    result.textContent=''
-    $('#copyfile').textContent='Copy file'
-    if(event.target!==permission) permission.checked=false
-    if(event.target===draft) {
-      try {
-        const r=parse(draftText())
-        name.value=typeof r.name==='string'?r.name:''
-        login.value=typeof r.github==='string'?r.github:''
-      } catch {}
-    }
-    formState={draft:draft.value,name:name.value,github:login.value}
-  }
-  form.oninput=changed
-  form.onsubmit=event=>{
-    event.preventDefault()
-    handoff.hidden=true
-    try {
-      const r=parse(draftText())
-      r.github=login.value.trim().replace(/^@/,'')
-      r.name=name.value.trim()
-      r.permission=permission.checked
-      const text=JSON.stringify(r,null,2)+'\n'
-      validate(parse(text))
-      if(!ready) throw new Error('The index is unavailable. Please try again before sending.')
-      checkNew(r,records)
-      const filename='submissions/'+r.id+'.json'
-      $('#ready').value=text
-      $('#openfile').href=repo+'/new/main?filename='+encodeURIComponent(filename)
-      if(downloadURL) URL.revokeObjectURL(downloadURL)
-      downloadURL=URL.createObjectURL(new Blob([text],{type:'application/json'}))
-      $('#download').href=downloadURL
-      $('#download').download=r.id+'.json'
-      handoff.hidden=false
-      result.textContent='Structure checked. Review the final text for '+filename+'. Nothing has been sent.'
-      $('#copyfile').onclick=async()=>{
-        const ok=await copy(text,$('#ready'))
-        $('#copyfile').textContent=ok?'Copied':'Select and copy the file above'
-      }
-    } catch (e) { result.textContent=e.message }
-    result.scrollIntoView({block:'nearest'})
-  }
-}
 function route(scroll=true) {
   const token=++serial
   const [to,arg]=location.hash.slice(1).split('/')
@@ -249,20 +235,18 @@ function route(scroll=true) {
     if(a.hash==='#'+section) a.setAttribute('aria-current','page')
     else a.removeAttribute('aria-current')
   }
-  if(downloadURL) {URL.revokeObjectURL(downloadURL);downloadURL=undefined}
   search.value=''
   shown=30
   $('#searchbar').hidden=!['research','contributors'].includes(mode)
   search.setAttribute('aria-label','Search '+mode)
   if(['submit','method','about'].includes(mode)) {
     view.replaceChildren($('#'+mode).content.cloneNode(true))
-    if(mode==='submit') submitView()
   } else if(mode==='record') detail(arg,token)
   else displayList()
   if(scroll) {
     const target=(!to||to==='begin')?$('#begin'):$('#explore')
     target.scrollIntoView({block:'start'})
-    if(target.id==='explore') $('#title').focus({preventScroll:true})
+    if(target.id==='explore') $('#explore').focus({preventScroll:true})
   }
 }
 search.oninput=()=>{shown=30;displayList()}

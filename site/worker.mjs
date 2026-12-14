@@ -31,7 +31,7 @@ export async function handle(request, read=upstream) {
     try {
       const current=await read('main/research.txt')
       if(current.startsWith('YOU CAN JUST PROVE THINGS\nProtocol ') && current.length<64000) text=current
-    } catch(e) { console.error('Protocol fallback',e.name,String(e.message).slice(0,140)) }
+    } catch { if(read===upstream) console.error('Using the bundled research protocol.') }
     return answer(text)
   }
   if(p==='/inter.woff2') return answer(Uint8Array.from(atob(font),c=>c.charCodeAt(0)),'font/woff2')
@@ -55,7 +55,7 @@ export async function handle(request, read=upstream) {
     if(p==='/index.json') {
       const q=normal(params.get('q')||'').trim(), page=Number(params.get('page')||1)
       if(!Number.isSafeInteger(page)||page<1||page>100000||q.length>160) return answer('Invalid search or page.','text/plain',400)
-      const rows=doc.records.filter(r=>normal([r.id,r.name,r.github,r.summary,r.title,r.status,...r.tags].join(' ')).includes(q))
+      const rows=doc.records.filter(r=>normal([r.id,r.name,r.github,r.summary,r.title,r.status,r.project?.title,...r.tags].join(' ')).includes(q))
       return json({...doc,page,total:rows.length,pages:Math.ceil(rows.length/30),records:rows.slice((page-1)*30,page*30)})
     }
     const id=match[2],entry=doc.records.find(x=>x.id===id)
@@ -73,8 +73,8 @@ export async function handle(request, read=upstream) {
     const hex=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')
     if(r.id!==id || hex!==entry.sha256) throw new Error()
     return json(r)
-  } catch(e) {
-    console.error('Library unavailable',e.name,String(e.message).slice(0,140))
+  } catch {
+    if(read===upstream) console.error('Public library unavailable or inconsistent.')
     return answer('Research index temporarily unavailable. Please try again or consult the public repository.','text/plain',503)
   }
 }

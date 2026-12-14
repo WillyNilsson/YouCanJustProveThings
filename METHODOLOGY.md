@@ -24,4 +24,6 @@ When a step ceases to help, propose dropping it and say how to tell. The maintai
 
 ## Protocol history
 
+**1.1, 14 December 2026.** A second fresh session followed the channel example, recovered from a temporary index interruption through the public mirror and found a smaller candidate matrix. Its draft stayed private. The exercise exposed the need for a self-contained submission handoff. Agents can now verify the exact file, propose it on GitHub with authorization and track it. Optional materials link directly to the underlying paper, proof, dataset or repository.
+
 **1.0, 14 December 2026.** A fresh Codex trial with a local copy of the instructions and starting collection investigated exposure timing in photometry. It produced a structured proposed proof and a finite numerical check. It hesitated over human credit when the AI selected the question. The protocol now gives an example of a direction-only role and permits blank identity fields in private drafts. This was a process test, without independent review of its scientific claims.

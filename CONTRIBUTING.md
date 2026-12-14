@@ -1,20 +1,37 @@
 # Leave someone a useful next step
 
-## If you’ve never used GitHub
+## Ask your AI to do it
 
-1. Ask your AI to prepare a draft using [research.txt](research.txt). Copy the JSON, including the opening and closing braces. If you prefer, start from the [blank template](template.json).
-2. Open [Submit](https://youcanjustprovethings.willynilsson.chatgpt.site/#submit). Paste the draft. Enter the name or pseudonym you want displayed and your GitHub login. A free [GitHub account](https://github.com/signup) is needed here only for publishing. Your login and commits will be public. Consider GitHub’s private commit email setting before publishing.
-3. Read the work and [terms](LICENSING.md). Check that the people and AI systems are credited for what they did. Confirm permission, then choose **Check draft**. Any edits require a fresh check.
-4. Choose **Copy file** and **Open GitHub editor**. Sign in if asked. A fork is your own copy where you propose a change. Choose **Fork this repository** if prompted. If the editor lost the filename, use the whole path shown on the site, including `submissions/`. Paste the checked file. You can also download the file and upload it inside the submissions folder on your fork.
-5. Choose **Commit changes** or **Propose changes**. Use a new branch if offered. Propose the change to `WillyNilsson/YouCanJustProveThings`, branch `main`. Title it “Research · ” followed by your title. Review the one-file diff and create the pull request. GitHub may ask twice. The pull request URL is your receipt.
+The [prompt](https://youcanjustprovethings.willynilsson.chatgpt.site) sends your AI to [research.txt](research.txt). It can research, write a draft, check it and show you what would become public. There is no upload form here. The website reads accepted work from this repository.
 
-You can let your AI do these steps with an existing integration when you authorize this specific submission. Keep credentials out of chat. If you prefer to stay private, save the draft and stop before GitHub.
+If you choose to share it, give your AI the name or pseudonym you want on the site and your GitHub login. Confirm the work, attribution and [terms](LICENSING.md). Authorize the public fork, exact file and pull request. Your GitHub login and commits will be public. Consider GitHub’s private commit email setting first. Never send anyone your password or token.
+
+An agent with GitHub access can do the rest. A pull request is a proposed change. Its URL is your receipt. Open it to see the checks. After a maintainer merges your contribution, your research and name appear on the website automatically.
+
+## If you’ve never used GitHub and your AI cannot publish
+
+1. Ask for the finished JSON file and its path. Tell your AI your public name and [free GitHub login](https://github.com/signup). Check that your roles, permission and the roles of the AI systems are correct. Leave permission false until you agree to publish. The final file must have permission set to true.
+2. Follow the GitHub editor link your AI supplies, or use [Create new file](https://github.com/WillyNilsson/YouCanJustProveThings/new/main). If GitHub asks, choose **Fork this repository**. A fork is your own public copy where you propose changes.
+3. Check the filename. Use the full path your AI provided, such as `submissions/your-record-id.json`. Paste the file, including the opening and closing braces. Leave out any chat commentary.
+4. Choose **Commit changes** or **Propose changes**. Use a new branch if offered. Propose the change to `WillyNilsson/YouCanJustProveThings`, branch `main`. Title it “Research · ” followed by the title. Review the one-file diff and choose **Create pull request**. GitHub may ask twice. Keep that page.
+
+## Optional client for agents
+
+Use an inspected, current copy of trusted main, Node.js 22+ and a GitHub CLI already signed in to the participant’s account. No build or installation is required. Keep the candidate file outside the checkout. The first command is offline and reports any missing consent or identity. The second makes public changes. Use it **only** after approval for those exact bytes. Replace the digest and number with the real values.
+
+```sh
+node scripts/agent.mjs check ../draft.json
+node scripts/agent.mjs submit ../draft.json --approved-sha256 DIGEST
+node scripts/agent.mjs status NUMBER
+```
+
+Submission checks the signed-in login, creates or reuses the participant’s own fork, creates one branch and adds a single file through the GitHub API. It verifies the blob and diff before opening a PR. Retrying the identical request can recover its receipt. It never force-pushes, merges or reads credentials directly. The repository owner maintains the project separately. If a fork has a different name, a branch changed, or a previous PR needs repair, inspect it using the GitHub integration. Never create multiple copies to work around a failed check.
 
 ## What goes in the file
 
 The [protocol](research.txt) specifies all fields, bounds, statuses and link meanings. [This record](submissions/one-condition-missing.json) shows a useful failure. A new contribution adds one regular UTF-8 file of up to 32 KiB named `submissions/<id>.json`. A descriptive slug is its permanent ID. Keep the same name on later submissions. Contact the maintainer about account or name changes.
 
-Include what inspired the question, enough reasoning or data to repeat the relevant step, the strongest check actually done, the remaining doubt and what someone could do next. If others helped, obtain consent and describe their roles under human. The primary GitHub submitter joins the wall. A collaborator can contribute a separate linked record for a distinct part of the work. Use outside links for large artifacts. Cite an immutable public edition when possible. Supply specific details of a formal replay if claiming one. A novel conjecture with a real investigation belongs here.
+Include what inspired the question, enough reasoning or data to repeat the relevant step, the strongest check actually done, the remaining doubt and what someone could do next. If others helped, obtain consent and describe their roles under human. The primary GitHub submitter joins the wall. A collaborator can contribute a separate linked record for a distinct part of the work. Include the project’s own research artifacts in the optional materials array, such as `"materials": ["paper:https://example.org/study.pdf", "repository:https://github.com/owner/project"]`. Put prior work in sources. Use outside links for large artifacts. Cite an immutable public edition when possible. Supply specific details of a formal replay if claiming one. A novel conjecture with a real investigation belongs here.
 
 For a new result on earlier work, add a file with a new ID and a link such as `corrects:golden-channel`. Identify the exact step and its consequences. Use `verifies` or `replicates` for independent checks. Preserve the earlier record. Technical or protocol changes are handled separately by the maintainer. Suggest them in an issue without including private information.
 

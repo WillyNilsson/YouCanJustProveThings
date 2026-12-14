@@ -1,0 +1,134 @@
+[
+  {
+    "id": "golden-channel",
+    "title": "Capacity and optimal output fields",
+    "summary": "Can a channel made entirely of rational probabilities force an irrational output?",
+    "scope": "Formal example, written generalization",
+    "materials": [
+      [
+        "Paper",
+        "https://github.com/WillyNilsson/OpenAIAnthropicMathExtensions/blob/5ff749079546be5a2c661268cf4ef59a209e6a31/papers/fields.pdf"
+      ],
+      [
+        "Lean proof",
+        "https://github.com/WillyNilsson/OpenAIAnthropicMathExtensions/blob/5ff749079546be5a2c661268cf4ef59a209e6a31/Extensions/Fields.lean"
+      ],
+      [
+        "Calculations",
+        "https://github.com/WillyNilsson/OpenAIAnthropicMathExtensions/blob/5ff749079546be5a2c661268cf4ef59a209e6a31/diagnostics/fields.py"
+      ],
+      [
+        "Repository",
+        "https://github.com/WillyNilsson/OpenAIAnthropicMathExtensions/tree/5ff749079546be5a2c661268cf4ef59a209e6a31"
+      ]
+    ],
+    "notes": [
+      [
+        "Origin",
+        "one-condition-missing"
+      ],
+      [
+        "Example",
+        "golden-channel"
+      ],
+      [
+        "Generalization",
+        "prescribing-the-field"
+      ]
+    ]
+  },
+  {
+    "id": "oscillators-outside-the-square",
+    "title": "Three nonsynchronizing oscillator networks",
+    "summary": "What keeps thousands of identical oscillators out of sync, even when each connects to most of the others?",
+    "scope": "Partial result",
+    "materials": [
+      [
+        "Written proof",
+        "https://github.com/WillyNilsson/physics-commons-kuramoto/blob/487962df481879c180234617543637ac19af517a/two-squares.md"
+      ],
+      [
+        "Lean lemmas",
+        "https://github.com/WillyNilsson/physics-commons-kuramoto/blob/487962df481879c180234617543637ac19af517a/SquareBound.lean"
+      ],
+      [
+        "Data",
+        "https://github.com/WillyNilsson/physics-commons-kuramoto/tree/487962df481879c180234617543637ac19af517a/submission"
+      ],
+      [
+        "Results",
+        "https://github.com/WillyNilsson/physics-commons-kuramoto/blob/487962df481879c180234617543637ac19af517a/verified-examples.json"
+      ],
+      [
+        "Repository",
+        "https://github.com/WillyNilsson/physics-commons-kuramoto/tree/487962df481879c180234617543637ac19af517a"
+      ]
+    ],
+    "notes": [
+      [
+        "Research note",
+        "oscillators-outside-the-square"
+      ]
+    ]
+  },
+  {
+    "id": "one-cell-error",
+    "title": "Rank with unrestricted divisible errors",
+    "summary": "How much can a single denominator improve a low-rank approximation?",
+    "scope": "Written proof, formal special case",
+    "materials": [
+      [
+        "Paper",
+        "https://github.com/WillyNilsson/OpenAIAnthropicMathExtensions/blob/5ff749079546be5a2c661268cf4ef59a209e6a31/papers/rectangles.pdf"
+      ],
+      [
+        "Lean proof",
+        "https://github.com/WillyNilsson/OpenAIAnthropicMathExtensions/blob/5ff749079546be5a2c661268cf4ef59a209e6a31/Extensions/Rectangle.lean"
+      ],
+      [
+        "Calculations",
+        "https://github.com/WillyNilsson/OpenAIAnthropicMathExtensions/blob/5ff749079546be5a2c661268cf4ef59a209e6a31/diagnostics/rectangles.py"
+      ],
+      [
+        "Repository",
+        "https://github.com/WillyNilsson/OpenAIAnthropicMathExtensions/tree/5ff749079546be5a2c661268cf4ef59a209e6a31"
+      ]
+    ],
+    "notes": [
+      [
+        "Research note",
+        "one-cell-error"
+      ]
+    ]
+  },
+  {
+    "id": "capacity-two-spreads",
+    "title": "Prescribing information variance at channel capacity",
+    "summary": "Two equally good ways to use one channel can transmit information at different levels of uncertainty.",
+    "scope": "Written proof with formal results",
+    "materials": [
+      [
+        "Paper",
+        "https://github.com/WillyNilsson/OpenAIAnthropicMathExtensions/blob/5ff749079546be5a2c661268cf4ef59a209e6a31/papers/laws.pdf"
+      ],
+      [
+        "Lean proof",
+        "https://github.com/WillyNilsson/OpenAIAnthropicMathExtensions/blob/5ff749079546be5a2c661268cf4ef59a209e6a31/Extensions/Endpoints.lean"
+      ],
+      [
+        "Calculations",
+        "https://github.com/WillyNilsson/OpenAIAnthropicMathExtensions/blob/5ff749079546be5a2c661268cf4ef59a209e6a31/diagnostics/laws.py"
+      ],
+      [
+        "Repository",
+        "https://github.com/WillyNilsson/OpenAIAnthropicMathExtensions/tree/5ff749079546be5a2c661268cf4ef59a209e6a31"
+      ]
+    ],
+    "notes": [
+      [
+        "Research note",
+        "capacity-two-spreads"
+      ]
+    ]
+  }
+]
