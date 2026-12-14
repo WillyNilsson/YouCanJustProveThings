@@ -41,7 +41,7 @@ nav a[aria-current],nav a:hover,footer a:hover{color:#111}
 nav a[aria-current]::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;background:#1a1a1a}
 #searchbar{gap:.65rem;justify-content:flex-end}
 #searchbar svg{width:1.16em;height:1.16em;stroke-width:1.65;color:#242426;flex-shrink:0}
-#searchbar input{width:4.7rem;max-width:25vw;padding:.15rem 0;border:none;transition:width .2s;background:transparent;color:#151518;border-radius:0}
+#searchbar input{width:5.25em;max-width:25vw;padding:.15rem 0;border:none;transition:width .2s;background:transparent;color:#151518;border-radius:0}
 #searchbar input:focus,#searchbar input:not(:placeholder-shown){width:12rem}
 #searchbar input::placeholder{opacity:1;color:var(--muted)}
 #view{margin-top:1.95rem;overflow-wrap:anywhere}
