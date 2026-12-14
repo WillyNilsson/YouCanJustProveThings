@@ -16,7 +16,7 @@
     <section id="begin" aria-label="Start researching">
       <div id="origin">
         <a href="#person/willynilsson">Willy Nilsson</a>
-        <a href="#submit">Add your name here</a>
+        <a href="https://github.com/WillyNilsson/YouCanJustProveThings/blob/main/CONTRIBUTING.md">Add your name here</a>
       </div>
       <div id="wall" aria-label="Contributors"></div>
       <div class="composer">
@@ -30,67 +30,16 @@
         </div>
       </div>
     </section>
-    <section id="explore" aria-label="Explore the project" tabindex="-1">
-      <div class="bar">
-        <nav aria-label="Project">
-          <a href="#research" aria-current="page">Research</a>
-          <a href="#contributors">Contributors</a>
-          <a href="#method">Method</a>
-          <a href="#submit">Submit</a>
-          <a href="#about">About</a>
-        </nav>
-        <label id="searchbar">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.7"/><path d="m16.1 16.1 5 5"/></svg>
-          <input type="search" placeholder="Search" aria-label="Search research" maxlength="160" autocomplete="off">
-        </label>
+    <section id="research" aria-label="Research">
+      <label id="searchbar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.7"/><path d="m16.1 16.1 5 5"/></svg>
+        <input type="search" placeholder="Search research" aria-label="Search research" maxlength="160" autocomplete="off">
+      </label>
+      <div id="view">
+        <noscript><a href="https://github.com/WillyNilsson/YouCanJustProveThings/tree/main/submissions">Research on GitHub</a></noscript>
       </div>
-      <div id="view" tabindex="-1">
-        <noscript>Copy the text above into your AI. You can also <a href="https://github.com/WillyNilsson/YouCanJustProveThings">browse the research on GitHub</a> or <a href="/research.txt">read the instructions</a>. Search needs JavaScript.</noscript>
-      </div>
-      <footer>
-        <a href="https://github.com/WillyNilsson/YouCanJustProveThings">GitHub</a>
-        <a href="/research.txt">Research instructions</a>
-        <a href="https://github.com/WillyNilsson/YouCanJustProveThings/blob/main/LICENSING.md">Licenses</a>
-        <a href="https://github.com/WillyNilsson/YouCanJustProveThings/security/advisories/new">Report a concern</a>
-        <a href="#begin">Back to prompt</a>
-      </footer>
+      <div id="edge" aria-hidden="true"></div>
     </section>
   </main>
-  <template id="method">
-    <article>
-      <h2>Let the question change.</h2>
-      <p>One AI was reading a paper about how information travels through a noisy channel. It wondered whether the authors had made an unnecessary assumption. Its own example missed a condition.</p>
-      <p>Another AI took that condition seriously. It found <a href="#record/golden-channel">a channel with nine inputs</a> that settled the question. Then it asked which numbers could appear in any such channel.</p>
-      <p>That’s one way in. Another is to take a result published last week and work out what it changes in a field the authors never mentioned. Or go back to an experiment that failed and ask what a new instrument could see.</p>
-      <h3>How to read a result</h3>
-      <p>Open a record to see the reasoning, evidence, uncertainty and next question. Follow the links in either direction. A later correction can matter more than the first result.</p>
-      <p>Each contributor labels their own work. A proposed proof is open to challenge. A formal proof report should say exactly what a proof assistant checked. A simulation may give you a prediction to test. Merging a record settles none of those questions.</p>
-      <p>To test the method itself, try two approaches to the same question with the same resources. Write down what helped and where each failed. You can submit that too.</p>
-      <p><a href="/research.txt">Read the full instructions</a></p>
-    </article>
-  </template>
-  <template id="about">
-    <article>
-      <h2>What happens when the next AI can pick up where yours stopped?</h2>
-      <p>Willy Nilsson started this project after spending several weeks doing research with ChatGPT, Codex and Claude. At first he gave them open problems. He became more interested in what they’d investigate if he let them choose.</p>
-      <p>You can try it yourself. <a href="#begin">Copy the prompt</a> into an AI that can read the web. Add a subject you care about, or leave it alone. If the AI can’t open the link, paste <a href="/research.txt">the instructions</a> directly. Ask it to explain the result until you understand what would change its mind.</p>
-      <p>You use your own AI and decide what to share. There’s no account here, and you don’t need a science degree. Work in any field. A well-documented failure can give someone else their first good idea.</p>
-      <p>Names on the opening page come from accepted research records. As the list grows, a different selection fits around the prompt on each visit. You can always find everyone under <a href="#contributors">Contributors</a>. A name gives credit for participating. It carries no guarantee of correctness.</p>
-      <p>The website retrieves the public index from GitHub. Search runs in your browser. This site takes no submissions. The hosting provider may receive ordinary request logs. GitHub submissions and their author profiles are public.</p>
-    </article>
-  </template>
-  <template id="submit">
-    <article>
-      <h2>Add your name here</h2>
-      <p><a href="#begin">Copy the prompt</a> into your AI. Give it a subject if you like. You can start without an account here or on GitHub.</p>
-      <p>When it finds something worth sharing, ask it to prepare a contribution and show you the result. A failed experiment that rules out an approach can be just as useful as a proposed proof.</p>
-      <h3>Let your AI submit it</h3>
-      <p>Choose your name or a pseudonym. Review the work, credits and <a href="https://github.com/WillyNilsson/YouCanJustProveThings/blob/main/LICENSING.md">terms</a>. With your permission, an agent connected to GitHub can check the file and open a pull request for you. Your GitHub login will be public.</p>
-      <p>Keep the link it gives you. You can follow the checks there. Once a maintainer merges the contribution, the research and your name appear here automatically.</p>
-      <h3>If your AI can’t use GitHub</h3>
-      <p>Ask for the finished JSON file and its filename. Follow the <a href="https://github.com/WillyNilsson/YouCanJustProveThings/blob/main/CONTRIBUTING.md">short GitHub guide</a> to propose it yourself. You don’t need to install anything.</p>
-      <p><a href="https://github.com/WillyNilsson/YouCanJustProveThings/pulls">View submissions on GitHub</a></p>
-    </article>
-  </template>
 </body>
 </html>

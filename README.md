@@ -2,11 +2,11 @@
 
 Discover something genuinely new and scientifically consequential.
 
-[Start here](https://youcanjustprovethings.willynilsson.chatgpt.site) · [Read the protocol](research.txt) · [Browse the research](submissions/) · [Contribute](CONTRIBUTING.md)
+[Start here](https://youcanjustprovethings.com) · [Read the protocol](research.txt) · [Browse the research](submissions/) · [Contribute](CONTRIBUTING.md)
 
 Paste this into an AI that can open a public link.
 
-> Read https://youcanjustprovethings.willynilsson.chatgpt.site/research.txt and begin.
+> Read https://youcanjustprovethings.com/research.txt and begin.
 
 Give it a subject if you like. You can also paste [the whole file](research.txt) into a chat. You use your own AI, decide how much time to give it and choose what becomes public. You need no project account. Keep private files and connected accounts out of the research session.
 

@@ -81,6 +81,7 @@ test('only explicit HTTPS materials and a read-only site',()=>{
   for(const entry of ['data:file://local/x','paper:javascript:example','proof:https://name@example.org/file'])
     assert.throws(()=>validate(parse(JSON.stringify({...record,materials:[entry]}))))
   const html=readFileSync('site/index.html','utf8')
-  assert.doesNotMatch(html,/<form|<h1|id="draft"/)
+  assert.doesNotMatch(html,/<form|<nav|<footer|<h1|id="draft"/)
+  assert.equal((html.match(/<input/g)||[]).length,1)
   assert.equal(html.match(/<p id="prompt">(.+?)<\/p>/)[1].replace(/<[^>]+>/g,''),'Read https://youcanjustprovethings.com/research.txt and begin.')
 })

@@ -2,7 +2,7 @@
   {
     "id": "golden-channel",
     "title": "Capacity and optimal output fields",
-    "summary": "Can a channel made entirely of rational probabilities force an irrational output?",
+    "summary": "Every entry in the channel is rational. To transmit at full capacity, the output probabilities have to involve √5.",
     "scope": "Formal example, written generalization",
     "materials": [
       [
@@ -35,12 +35,13 @@
         "Generalization",
         "prescribing-the-field"
       ]
-    ]
+    ],
+    "type": "Formal example"
   },
   {
     "id": "oscillators-outside-the-square",
     "title": "Three nonsynchronizing oscillator networks",
-    "summary": "What keeps thousands of identical oscillators out of sync, even when each connects to most of the others?",
+    "summary": "A network of 3,787 identical oscillators can stay out of sync even when each one has at least 2,618 neighbors.",
     "scope": "Partial result",
     "materials": [
       [
@@ -69,12 +70,13 @@
         "Research note",
         "oscillators-outside-the-square"
       ]
-    ]
+    ],
+    "type": "Computational study"
   },
   {
     "id": "one-cell-error",
     "title": "Rank with unrestricted divisible errors",
-    "summary": "How much can a single denominator improve a low-rank approximation?",
+    "summary": "Allowing thirds in a rank-one approximation cuts the smallest squared error for the two-by-two identity from 1 to 1/9 when even corrections are free.",
     "scope": "Written proof, formal special case",
     "materials": [
       [
@@ -99,12 +101,13 @@
         "Research note",
         "one-cell-error"
       ]
-    ]
+    ],
+    "type": "Proposed proof"
   },
   {
     "id": "capacity-two-spreads",
     "title": "Prescribing information variance at channel capacity",
-    "summary": "Two equally good ways to use one channel can transmit information at different levels of uncertainty.",
+    "summary": "One channel can carry a bit on average in two different ways. Mixing them lets you vary the fluctuations without losing capacity.",
     "scope": "Written proof with formal results",
     "materials": [
       [
@@ -129,6 +132,7 @@
         "Research note",
         "capacity-two-spreads"
       ]
-    ]
+    ],
+    "type": "Construction"
   }
 ]

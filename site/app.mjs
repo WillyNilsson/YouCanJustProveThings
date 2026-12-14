@@ -1,12 +1,11 @@
-import { validate, statuses, validId } from './record.mjs'
+import { statuses, validId } from './record.mjs'
 
 const $=selector=>document.querySelector(selector)
 const repo='https://github.com/WillyNilsson/YouCanJustProveThings'
-const hosted='https://youcanjustprovethings.willynilsson.chatgpt.site'
 const prompt=$('#prompt'), view=$('#view'), search=$('#searchbar input')
 const start=['golden-channel','oscillators-outside-the-square','one-cell-error','capacity-two-spreads']
-let records=[],people=[],byId=new Map(),mode='research',ready=false,error=false,serial=0
-let shown=30,clock
+let records=[],people=[],ready=false,error=false
+let clock
 
 function elem(type,text,css) {
   const x=document.createElement(type)
@@ -20,7 +19,7 @@ function anchor(label,url,css) {
   if(!url.startsWith('#')) a.rel='noopener noreferrer nofollow'
   return a
 }
-function person(x) { return anchor(x.name,'#person/'+x.github.toLowerCase()) }
+function person(x) { return anchor(x.name,'#person/'+x.github.toLowerCase(),'author') }
 function status(s) { return Object.hasOwn(statuses,s) ? statuses[s] : 'Unclassified' }
 async function get(path) {
   const r=await fetch(path,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)})
@@ -41,12 +40,8 @@ async function copy(text) {
     finally {field.remove();$('.copy').focus({preventScroll:true})}
   }
 }
-// Copy only a project-controlled URL. The hosted origin works before DNS is ready.
-const url=$('#prompt a')
-const protocolHost=['youcanjustprovethings.com','127.0.0.1','localhost'].includes(location.hostname)
-  ?'youcanjustprovethings.com':new URL(hosted).hostname
-$('#prefix').textContent='https://'+protocolHost+'/'
-url.title=url.textContent
+// The full canonical URL stays in the copied text even on narrow screens.
+$('#prompt a').title=$('#prompt a').textContent
 function fitPrompt() {
   // A short label on phones, with exactly the same full URL on the clipboard.
   const box=$('.composer')
@@ -98,177 +93,98 @@ const offset=crypto.getRandomValues(new Uint32Array(1))[0]
 new ResizeObserver(wall).observe($('#begin'))
 document.fonts.ready.then(wall)
 
-function sources(row) {
-  if(row.project) return row.project.materials
-  return (row.materials||[]).map(s=>{
-    const kind=s.split(':')[0],href=s.slice(kind.length+1)
-    return [kind[0].toUpperCase()+kind.slice(1)+' · '+new URL(href).hostname,href]
-  })
-}
-function workLinks(row,notes=true) {
-  const items=elem('div',undefined,'resources')
-  for(const [label,href] of sources(row)) {
-    const u=new URL(href)
-    if(u.protocol!=='https:' || u.username || u.password) continue
-    const link=anchor(label,u.href)
-    link.title=u.href
-    items.append(link)
+// The site is a reading surface. Detailed relationships, methodology and
+// evidence stay available through the protocol, JSON endpoints and GitHub.
+const edge=$('#edge')
+let matches=[],shown=0,selected=''
+const normalize=s=>s.normalize('NFKC').toLowerCase()
+function primary(r) {
+  const sources=r.project?.materials.map(([,href])=>href) || []
+  const art=r.materials||[]
+  for(const key of ['paper','repository','proof','data','code','notebook']) {
+    for(const entry of art) if(entry.startsWith(key+':')) sources.push(entry.slice(key.length+1))
   }
-  if(notes) for(const [label,id] of (row.project?.notes||[['Read the record',row.id]])) {
-    if(byId.has(id)) items.append(anchor(label,'#record/'+id))
+  for(const href of sources) {
+    try {
+      const url=new URL(href)
+      if(url.protocol==='https:' && !url.username && !url.password) return url.href
+    } catch {}
   }
-  return items
+  return repo+'/blob/main/submissions/'+r.id+'.json'
 }
+function renderNext() {
+  const page=matches.slice(shown,shown+30)
+  for(const r of page) {
+    const row=elem('article',undefined,'row')
+    const heading=elem('h2'), link=anchor(r.project?.title||r.title,primary(r))
+    link.title=link.href
+    heading.append(link)
+    const description=elem('p',r.project?.summary||r.summary)
+    const byline=elem('div',undefined,'meta')
+    byline.append(person(r),elem('span',r.project?.type||status(r.status)))
+    row.append(heading,description,byline)
+    view.append(row)
+  }
+  shown+=page.length
+  edge.hidden=shown>=matches.length
+}
+new IntersectionObserver(entries=>{
+  if(entries[0].isIntersecting && shown<matches.length) renderNext()
+},{rootMargin:'500px'}).observe(edge)
 function displayList() {
   view.replaceChildren()
   if(!ready) {
-    if(error) {
-      const notice=elem('p','The index is temporarily unavailable. ','notice')
-      notice.append(anchor('Browse the public records on GitHub.',repo+'/tree/main/submissions'))
-      view.append(notice)
-    } else view.append(elem('p','Loading research…','notice'))
+    view.append(elem('p',error?'Research is temporarily unavailable. Please try again.':'Loading research…','notice'))
     return
   }
-  const q=search.value.normalize('NFKC').toLowerCase().trim()
-  const has=x=>x.normalize('NFKC').toLowerCase().includes(q)
-  if(mode==='contributors') {
-    const matches=people.filter(p=>has(p.name+' '+p.github))
-    const list=elem('div',undefined,'people')
-    for(const p of matches.slice(0,shown)) list.append(person(p))
-    view.append(list)
-    if(!matches.length) view.append(elem('p','No contributors found. Try a name or GitHub login.','notice'))
-    more(matches.length)
-    return
-  }
-  let matches=records
-  if(mode==='person') {
-    const p=people.find(p=>p.github.toLowerCase()===location.hash.split('/')[1])
-    if(!p) {view.append(elem('p','Contributor unavailable.','notice'));return}
-    const title=elem('h2',p.name,'person')
-    const line=elem('p',undefined,'notice')
-    line.append(anchor('@'+p.github,'https://github.com/'+p.github),' · ',anchor('All contributors','#contributors'))
-    view.append(title,line)
-    matches=matches.filter(r=>r.github.toLowerCase()===p.github.toLowerCase())
-  } else matches=records.filter(r=>has([r.id,r.title,r.summary,r.name,r.github,r.status,status(r.status),r.project?.title,r.project?.summary,...r.tags].join(' ')))
-  if(!q) {
-    const included=new Set(matches.flatMap(r=>(r.project?.notes||[]).filter(([,target])=>target!==r.id).map(([,target])=>target)))
-    matches=matches.filter(r=>!included.has(r.id))
-  }
-  if(!matches.length) view.append(elem('p','No matching research. Try a different topic, name or ID.','notice'))
-  for(const r of matches.slice(0,shown)) {
-    const a=elem('section',undefined,'row')
-    const heading=elem(mode==='person'?'h3':'h2')
-    heading.append(anchor(r.project?.title||r.title,r.project?.materials[0][1]||'#record/'+r.id))
-    a.append(heading,elem('p',r.project?.summary||r.summary),elem('span',r.project?.scope||status(r.status),'metadata'),workLinks(r))
-    view.append(a)
-  }
-  more(matches.length)
+  const who=people.find(p=>p.github.toLowerCase()===selected)
+  if(who) search.value=who.name
+  const q=normalize(search.value).trim()
+  matches=records.filter(r=>{
+    if(selected) return selected===r.github.toLowerCase()
+    const terms=[r.title,r.summary,r.id,r.github,r.name,r.status,status(r.status),
+      r.project?.title,r.project?.summary,r.project?.type,...r.tags]
+    return normalize(terms.join(' ')).includes(q)
+  })
+  // Related notes from one paper share one row. An exact note search can
+  // still reach the individual public record.
+  const covered=new Set(matches.flatMap(r=>(r.project?.notes||[]).filter(([,id])=>id!==r.id).map(([,id])=>id)))
+  matches=matches.filter(r=>!covered.has(r.id))
+  shown=0
+  if(!matches.length) view.append(elem('p','No matching research.','notice'))
+  renderNext()
 }
-function more(count) {
-  if(count<=shown) return
-  const b=elem('button','Show more','action')
-  b.onclick=()=>{shown+=30;displayList()}
-  view.append(b)
-}
-const backward={'builds-on':'Built on by','inspired-by':'Inspired','uses':'Used by','corrects':'Correction','refutes':'Refutation','verifies':'Verification','replicates':'Replication','improves':'Improvement','questions':'Questioned by'}
-async function detail(id,token) {
-  view.replaceChildren(elem('p','Opening record…','notice'))
-  try {
-    if(!validId(id)) throw new Error()
-    const r=validate(await get('/records/'+id+'.json'))
-    if(token!==serial || r.id!==id) return
-    const a=elem('article'),who=elem('p',undefined,'metadata')
-    who.append(person(r),' · '+status(r.status)+' · '+r.id)
-    a.append(elem('h2',r.title),who,elem('p',r.summary,'intro'))
-    const publication=records.find(x=>x.project?.notes.some(([,target])=>target===r.id))||r
-    if(sources(publication).length) a.append(workLinks(publication,false))
-    const rel=elem('ul')
-    const add=(verb,target)=>{
-      const x=byId.get(target), item=elem('li',verb+' · ')
-      item.append(x?anchor(x.title,'#record/'+target):'Record unavailable')
-      rel.append(item)
-    }
-    for(const row of records) for(const l of row.links) {
-      const [k,t]=l.split(':')
-      if(t===r.id) add(backward[k],row.id)
-    }
-    for(const l of r.links) {
-      const [kind,t]=l.split(':')
-      add(kind[0].toUpperCase()+kind.slice(1).replaceAll('-',' '),t)
-    }
-    if(rel.children.length) a.append(elem('h3','Connected research'),rel)
-    if(error) a.append(elem('p','The index is unavailable. Check GitHub for responses and corrections.'))
-    for(const [label,key] of [['The work','research'],['Evidence','evidence'],['Limits','limitations'],['Where to go next','next']]) {
-      a.append(elem('h3',label),elem('p',r[key]))
-    }
-    const credits=elem('p')
-    credits.append(person(r),' · '+r.human)
-    a.append(elem('h3','Who did what'),credits)
-    for(const ai of r.ai) a.append(elem('p',ai))
-    if(r.sources.length) {
-      a.append(elem('h3','Sources'))
-      const ul=elem('ul')
-      for(const src of r.sources) {
-        const url=new URL(src), li=elem('li')
-        const link=anchor(url.hostname+' · '+url.pathname.split('/').filter(Boolean).slice(-1).join('')+url.hash,url.href)
-        link.title=url.href
-        li.append(link)
-        ul.append(li)
-      }
-      a.append(ul)
-    }
-    const meta=elem('p',undefined,'metadata')
-    meta.append(anchor('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'),' · ',anchor('JSON','/records/'+r.id+'.json'),' · ',anchor('Submit a follow-up','#submit'),' · ',anchor('All research','#research'))
-    a.append(meta)
-    view.replaceChildren(a)
-  } catch {
-    if(token===serial) view.replaceChildren(elem('p','This record is unavailable. It may have been withdrawn.','notice'),anchor('All research','#research'))
-  }
-}
-
-function route(scroll=true) {
-  const token=++serial
+function route() {
   const [to,arg]=location.hash.slice(1).split('/')
-  mode=['research','contributors','person','record','method','submit','about'].includes(to)?to:'research'
-  const section=mode==='person'?'contributors':mode==='record'?'research':mode
-  for(const a of document.querySelectorAll('nav a')) {
-    if(a.hash==='#'+section) a.setAttribute('aria-current','page')
-    else a.removeAttribute('aria-current')
-  }
-  search.value=''
-  shown=30
-  $('#searchbar').hidden=!['research','contributors'].includes(mode)
-  search.setAttribute('aria-label','Search '+mode)
-  if(['submit','method','about'].includes(mode)) {
-    view.replaceChildren($('#'+mode).content.cloneNode(true))
-  } else if(mode==='record') detail(arg,token)
-  else displayList()
-  if(scroll) {
-    const target=(!to||to==='begin')?$('#begin'):$('#explore')
-    target.scrollIntoView({block:'start'})
-    if(target.id==='explore') $('#explore').focus({preventScroll:true})
-  }
+  selected=to==='person' && arg ? arg.toLowerCase() : ''
+  search.value=to==='record' && validId(arg) ? arg : ''
+  displayList()
+  if(['person','research','record'].includes(to)) {
+    $('#research').scrollIntoView({block:'start'})
+    if(to==='person') search.focus({preventScroll:true})
+  } else if(!to || to==='begin') window.scrollTo(0,0)
 }
-search.oninput=()=>{shown=30;displayList()}
-window.addEventListener('hashchange',()=>route())
-document.addEventListener('click',e=>{
-  const a=e.target.closest('a')
-  if(a && a.hash && a.hash===location.hash && a.origin===location.origin) {e.preventDefault();route()}
+search.oninput=()=>{
+  selected=''
+  if(location.hash!=='#research') history.replaceState(null,'','#research')
+  displayList()
+}
+window.addEventListener('hashchange',route)
+document.addEventListener('click',event=>{
+  const a=event.target.closest('a')
+  if(a && a.hash && a.hash===location.hash && a.origin===location.origin) {
+    event.preventDefault()
+    route()
+  }
 })
-route(Boolean(location.hash))
+if(location.hash) route()
 get('/registry.json').then(doc=>{
   const peopleByLogin=new Map()
   records=doc.records
   const rank=r=>start.includes(r.id)?start.indexOf(r.id):start.length
   records.sort((a,b)=>rank(a)-rank(b)||a.title.localeCompare(b.title))
-  for(const r of records) {
-    byId.set(r.id,r)
-    peopleByLogin.set(r.github.toLowerCase(),{name:r.name,github:r.github})
-  }
+  for(const r of records) peopleByLogin.set(r.github.toLowerCase(),{name:r.name,github:r.github})
   people=[...peopleByLogin.values()].sort((a,b)=>a.name.localeCompare(b.name))
   ready=true
   wall()
-}).catch(()=>{error=true}).finally(()=>{
-  if(['research','contributors','person'].includes(mode)) displayList()
-  if(mode==='record') detail(location.hash.split('/')[1],++serial)
-})
+}).catch(()=>{error=true}).finally(displayList)
